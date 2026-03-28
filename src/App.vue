@@ -9,12 +9,14 @@
       v-if="route.path !== '/login'"
     >
       <van-tabbar
-        v-model="active"
+        v-model="active"   
         active-color="#ff6b35"
         inactive-color="#999"
         class="custom-tabbar"
         route
-      >
+      > 
+      <!-- v-model那一块儿绑定当前选择项 -->
+      <!-- route 用于绑定当前路由路径 -->
         <van-tabbar-item to="/home" class="tab-item">
           <span>首页</span>
         </van-tabbar-item>
@@ -40,7 +42,7 @@ import { ref, watch, onBeforeMount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const active = ref('/home')
-const route = useRoute()
+const route = useRoute() // 获取当前路由路径
 const router = useRouter()
 
 const checkAuth = () => {

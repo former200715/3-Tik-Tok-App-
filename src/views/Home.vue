@@ -1,5 +1,5 @@
 <template>
-  <div class="home-page" @touchmove.prevent>
+  <div class="home-page" @touchmove.prevent> // 阻止页面滑动
     <!-- 引入 Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <van-nav-bar title="首页" fixed z-index="9999" />
@@ -17,13 +17,14 @@
         >
           <video
             class="video"
-            :src="item.video_url"
-            loop
+            :src="item.video_url"  
+            loop  
             muted
             playsinline
             preload="auto"
             :ref="(el) => (videoRefs[i] = el)"
-          />
+          />  
+          <!-- 动态ref写法，用于在v-for循环中批量获取多个DOM元素，并保存到数组中 -->
           <div class="progress-container">
             <input type="range"
             min="0"
@@ -33,14 +34,16 @@
             @touchstart.stop
             @input="changeProgress"
             @touchmove.stop="() => {}">
-          </div>
+          </div>   
+          <!-- @input:拖动时触发视频跳转  v-model：双向绑定 -->
           <div class="video-footer">
             <div class="user-info">
               <div class="username">@{{ item.username }}</div>
               <div class="desc">{{ item.desc }}</div>
             </div>
           </div>
-          <div class="video-right-bar" @click.stop>
+          <div class="video-right-bar" @click.stop> 
+            <!-- .stop阻止事件冒泡，避免进度条的点击事件传递到视频区域，造成播放冲突 -->
             <div class="bar-item">
               <img class="avatar" :src="item.avatar_url" alt="avatar">
 
@@ -55,7 +58,7 @@
             </div>
           </div>
 
-          <div class="pause-icon" v-if="videoStore.pausedIndex === i">
+          <div class="pause-icon" v-if="videoStore.pausedIndex === i"> //v-if满足条件时候显示暂停图标
             <i class="fas fa-pause-circle"></i>
           </div>
         </div>
@@ -91,20 +94,20 @@ const updateProgressWidth = () => {
     
     const currentVideoItem = getCurrentVideoItem()
     if (currentVideoItem) {
-      currentVideoItem.style.setProperty('--progress-width', `${percentage}%`)
+      currentVideoItem.style.setProperty('--progress-width', `${percentage}%`)  //css变量，用于动态设置进度条的宽度
     }
   }
 }
 
 const videoRefs = ref([])
-const wrapRef = ref(null)
-const slideRef = ref(null)
-const videoStore = useVideoStore()
+const wrapRef = ref(null) // 视频容器
+const slideRef = ref(null) //视频滑动的盒子
+const videoStore = useVideoStore()  //Pinia状态管理
 
 
-let startY = 0
-let itemHeight = 0
-let isMove = false 
+let startY = 0  // 触频容器的初始位置
+let itemHeight = 0 // 视频项的高度
+let isMove = false   // 是否正在移动视频项
 
 onMounted(() => {
   // 禁用页面滚动(问的ai)
@@ -117,11 +120,11 @@ onMounted(() => {
   preventGlobalScroll()
 
   nextTick(() => {
-    itemHeight = wrapRef.value.clientHeight
-    slideRef.value.style.transform = `translateY(${-videoStore.currentIndex * itemHeight}px)`
+    itemHeight = wrapRef.value.clientHeight  //获取视频项的高度,计算偏移量
+    slideRef.value.style.transform = `translateY(${-videoStore.currentIndex * itemHeight}px)` //让整个视频列表向上移动一个当前视频的高度，显示当前视频
     setTimeout(() => playVideo(0), 500)
   })
-})
+}) //等DOM完全渲染出来后，再执行里面的代码
 
 // 组件卸载时恢复滚动(问的ai)
 onUnmounted(() => {
@@ -132,20 +135,20 @@ onUnmounted(() => {
 
  
   document.removeEventListener('touchmove', preventGlobalScroll, { passive: false })
-  document.removeEventListener('wheel', preventGlobalScroll, { passive: false })
+  document.removeEventListener('wheel', preventGlobalScroll, { passive: false })  //移除监听事件
 })
 
 const playVideo = (idx) => {
-  videoRefs.value.forEach((v, i) => {
+  videoRefs.value.forEach((v, i) => {    //遍历所有视频元素
     if(v){
       if(i === idx){
         v.play()
         videoStore.pausedIndex = -1
-        updateVideoItemClass()
+        updateVideoItemClass()   //更新当前视频项的暂停图标
         
 
        
-        v.ontimeupdate = () => {
+        v.ontimeupdate = () => {   //视频播放时，实时更新进度条宽度和暂停图标状态
           updateProgressWidth()
           updateVideoItemClass()
         }
@@ -158,7 +161,7 @@ const playVideo = (idx) => {
 
 // 单击暂停 / 播放
 const togglePlay = (i) => {
-  if (isMove) return 
+  if (isMove) return   //如果正在移动视频项，不执行播放/暂停操作
 
   const v = videoRefs.value[i]
   if (v.paused) {
@@ -184,7 +187,7 @@ const toggleLike = (index) => {
 
 const getCurrentVideoItem = () => {
   return document.querySelector(`.video-item:nth-child(${videoStore.currentIndex + 1})`)
-}
+}  //获取当前视频项的DOM元素,用于设置css变量
 
 
 const updateVideoItemClass = () => {
@@ -202,21 +205,21 @@ const updateVideoItemClass = () => {
 const preventGlobalScroll = () => {
   let touchStartY = 0
 
-  document.addEventListener('touchstart', (e) => {
-    touchStartY = e.touches[0].clientY
-  }, { passive: true })
+  document.addEventListener('touchstart', (e) => {  //'touchstart事件' 触摸开始时触发
+    touchStartY = e.touches[0].clientY  //记录触摸开始时的Y坐标
+  }, { passive: true }) //非阻塞事件, 不会阻塞页面的渲染
 
-  document.addEventListener('touchmove', (e) => {
-    const touchY = e.touches[0].clientY
-    const deltaY = Math.abs(touchY - touchStartY)
+  document.addEventListener('touchmove', (e) => {  //'touchmove事件' 触摸移动时触发
+    const touchY = e.touches[0].clientY  //记录触摸移动时的Y坐标
+    const deltaY = Math.abs(touchY - touchStartY)  //计算触摸移动的Y轴距离
 
     
-    if (!isMove && deltaY > 10) {
-      e.preventDefault()
+    if (!isMove && deltaY > 10) {  //如果触摸移动的Y轴距离大于10px，且当前正在播放视频
+      e.preventDefault()  //阻止默认滚动行为
     } else if (isMove) {
-      return true
+      return true  //如果正在移动视频项，不执行滚动操作
     }
-  }, { passive: false })
+  }, { passive: false }) //阻塞事件, 会阻塞页面的渲染
 
   // 禁用鼠标滚轮
   document.addEventListener('wheel', (e) => {
@@ -238,12 +241,12 @@ const touchMove = (e) => {
   }
 
   const offset = -videoStore.currentIndex * itemHeight + (moveY - startY)
-  slideRef.value.style.transform = `translateY(${offset}px)`
+  slideRef.value.style.transform = `translateY(${offset}px)`   //根据触摸移动的Y轴距离，计算偏移量，让整个视频列表向上移动
 }
 const touchEnd = (e) => {
-  const endY = e.changedTouches[0].clientY
-  const dy = endY - startY
-  const threshold = itemHeight * 0.15
+  const endY = e.changedTouches[0].clientY  //记录触摸结束时的Y坐标
+  const dy = endY - startY    //计算触摸结束时的Y轴距离
+  const threshold = itemHeight * 0.15  //计算阈值，15%的视频项高度，用于判断是否切换视频项  
 
   if (!isMove) return 
 
@@ -259,7 +262,7 @@ const touchEnd = (e) => {
     }
   }
 
-  slideRef.value.style.transform = `translateY(${-videoStore.currentIndex * itemHeight}px)`
+  slideRef.value.style.transform = `translateY(${-videoStore.currentIndex * itemHeight}px)`   
   playVideo(videoStore.currentIndex)
 }
 

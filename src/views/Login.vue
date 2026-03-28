@@ -1,6 +1,7 @@
 <template>
   <div class="login-page">
-    <van-cell-group inset class="login-form">
+    <van-cell-group inset class="login-form">  
+      <!-- inset 让组件带圆角、内边距 -->
       <van-field
         v-model="username"
         placeholder="请输入用户名"
@@ -17,12 +18,12 @@
     </van-cell-group>
 
     <div class="btn-box">
-      <van-button type="primary" block @click="login">
+      <van-button type="primary" block @click="login">  
         登录
       </van-button>
 
       <van-button
-        type="default"
+        type="default"  
         block
         @click="loginAsGuest"
         class="guest-btn"
@@ -54,7 +55,7 @@ const login = () => {
     showNotify('请输入密码')
     return
   }
-  localStorage.setItem('token', 'loginSuccess')
+  localStorage.setItem('token', 'loginSuccess') //setItem设置登录成功后的token
 
   showToast('登录成功')
 

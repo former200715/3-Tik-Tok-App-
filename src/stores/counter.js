@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
+//创建仓库：视频列表
 export const useVideoStore = defineStore('video', () => {
   // 1. 定义状态
   const videoList = ref([

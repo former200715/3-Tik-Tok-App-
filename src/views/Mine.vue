@@ -9,9 +9,10 @@
         >➕ 添加朋友</van-button>
         <van-button
           size="small"
-          plain
+          plain 
           @click="showNotReadyMessage"
-        >👥 新访客 99+</van-button>
+        >👥 新访客 99+</van-button>  
+        <!-- plain空心按钮 -->
         <van-icon name="search" />
         <van-icon name="bars" />
       </div>
@@ -192,8 +193,9 @@ const handleLogout = () => {
     message: '确定要退出登录吗？',
     confirmButtonText: '确定',
     cancelButtonText: '取消',
+    showCancelButton: true,
   }).then(() => {
-    localStorage.removeItem('token')
+    localStorage.removeItem('token')  // 清除token
     showToast('已退出登录')
 
     setTimeout(() => {

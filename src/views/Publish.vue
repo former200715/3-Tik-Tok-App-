@@ -10,7 +10,7 @@
           :src="videoUrl"
           controls
           @dblclick.prevent
-        />
+        />  <!-- controls:视频控制器，包括播放/暂停、进度条、音量等按钮 -->
 
         <div v-if="!videoUrl" @click="selectVideo" class="select-video-area">
           <van-icon name="plus" size="24" />
@@ -80,27 +80,28 @@ const selectVideo = () => {
     const file = e.target.files[0]
     if (file) {
       videoFile.value = file
-      videoUrl.value = URL.createObjectURL(file)
+      videoUrl.value = URL.createObjectURL(file)    //生成视频预览地址
     }
   }
-  input.click()
+  input.click()  //点击文件选择器
 }
 
 const captureCover = () => {
   const video = videoRef.value
-  const canvas = document.createElement('canvas')
+  const canvas = document.createElement('canvas')  //创建canvas元素(用于画图)
+  canvas.style.display = 'none'  //隐藏canvas元素
   canvas.width = video.videoWidth
   canvas.height = video.videoHeight
-  const ctx = canvas.getContext('2d')
-  ctx.drawImage(video, 0, 0)
+  const ctx = canvas.getContext('2d')  //获取2D渲染上下文
+  ctx.drawImage(video, 0, 0)  //将当前视频画面绘制到canvas上
   canvas.toBlob(b => {
-    coverBlob.value = b
-    coverUrl.value = canvas.toDataURL('image/jpeg')
+    coverBlob.value = b  //将canvas上的图像转换为Blob对象
+    coverUrl.value = canvas.toDataURL('image/jpeg')  //将canvas上的图像转换为DataURL字符串  
     showToast('封面已截取')
   })
 }
 
-const uploadVideo = async () => {
+const uploadVideo = async () => {  //异步上传视频和封面
   if (!videoFile.value) return showToast('请选择视频')
   if (!form.value.title) return showToast('请输入标题')
   if (!coverBlob.value) return showToast('请截取封面')
@@ -108,7 +109,7 @@ const uploadVideo = async () => {
   uploading.value = true
   showProgress.value = true
 
-  const fd = new FormData()
+  const fd = new FormData()  //创建FormData对象
   fd.append('video', videoFile.value)
   fd.append('cover', coverBlob.value)
   fd.append('title', form.value.title)
@@ -117,7 +118,7 @@ const uploadVideo = async () => {
   try {
     await axios.post('http://localhost:3000/upload', fd, {
       onUploadProgress: e => {
-        progress.value = Math.round(e.loaded / e.total * 100)
+        progress.value = Math.round(e.loaded / e.total * 100)    //计算上传进度
       }
     })
     showToast('发布成功')
@@ -135,8 +136,8 @@ const uploadVideo = async () => {
   min-height: 100vh;
   background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  padding-top: 60px; /* Space for fixed navbar */
-  padding-bottom: 80px; /* Space for bottom navigation background */
+  padding-top: 60px; 
+  padding-bottom: 80px; 
 }
 
 .van-nav-bar {

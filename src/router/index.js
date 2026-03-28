@@ -79,12 +79,11 @@ const routes = [
     component: Login,
   },
 ]
-
-
+// 3.创建路由实例
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  
+  //切换页面自动回到顶部
   scrollBehavior() {
     return {
       top: 0,
@@ -93,21 +92,21 @@ const router = createRouter({
  })
 
 
-// 4.路由守卫：动态修改页面标题(此处使用过ai)
+// 4.路由守卫：动态修改页面标题(此处问过ai关于路由守卫)to:当前路由对象 from:上一个路由对象 next:放行函数
 router.beforeEach((to, from, next) => {
   // 1.判断是否需要修改页面标题
   if (to.meta.title) {
-    document.title = to.meta.title + ' -抖音'
+    document.title = to.meta.title 
   }
   next()
 })
 router.beforeEach((to, from, next) => {
-  const isLogin = !!localStorage.getItem('token')
+  const isLogin = !!localStorage.getItem('token') //判断本地是否有token
 
   // 需要登录的页面
   const needLoginPages = ['/mine', '/publish', '/message', '/friend']
 
-  if (needLoginPages.includes(to.path)) {
+  if (needLoginPages.includes(to.path)) { //一级判断是否为需要登录的页面
     if (isLogin) {
       next()
     } else {
